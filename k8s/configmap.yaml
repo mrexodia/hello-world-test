@@ -1,0 +1,20 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: greeter-config
+  namespace: greeter
+  labels:
+    app: greeter
+data:
+  greeter.json: |
+    {
+      "default_language": "en",
+      "default_name": "World",
+      "use_time_greeting": false,
+      "database_path": "/app/data/greetings.db",
+      "save_history": true,
+      "api_host": "0.0.0.0",
+      "api_port": 8000,
+      "use_emojis": true,
+      "color_output": true
+    }

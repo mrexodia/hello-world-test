@@ -1,0 +1,58 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: greeter-api
+  namespace: greeter
+  labels:
+    app: greeter
+    component: api
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: greeter
+      component: api
+  template:
+    metadata:
+      labels:
+        app: greeter
+        component: api
+    spec:
+      containers:
+        - name: greeter
+          image: greeter:latest
+          imagePullPolicy: IfNotPresent
+          ports:
+            - containerPort: 8000
+              name: http
+          env:
+            - name: GREETER_API_HOST
+              value: "0.0.0.0"
+            - name: GREETER_API_PORT
+              value: "8000"
+          resources:
+            requests:
+              memory: "64Mi"
+              cpu: "100m"
+            limits:
+              memory: "128Mi"
+              cpu: "500m"
+          livenessProbe:
+            httpGet:
+              path: /api
+              port: 8000
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          readinessProbe:
+            httpGet:
+              path: /api
+              port: 8000
+            initialDelaySeconds: 5
+            periodSeconds: 10
+          volumeMounts:
+            - name: data
+              mountPath: /app/data
+      volumes:
+        - name: data
+          persistentVolumeClaim:
+            claimName: greeter-data
